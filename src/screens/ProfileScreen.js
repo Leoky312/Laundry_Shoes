@@ -20,6 +20,7 @@ import Colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../services/api';
 import RouteMapView from '../components/RouteMapView';
+import PushNotificationStatusModal from '../components/PushNotificationStatusModal';
 import {
   DEFAULT_CUSTOMER_LOCATION,
   OUTLET_LOCATION,
@@ -36,6 +37,7 @@ const ProfileScreen = ({ navigation }) => {
 
   // States pengaturan alamat customer
   const [addressModalVisible, setAddressModalVisible] = useState(false);
+  const [pushModalVisible, setPushModalVisible] = useState(false);
   const [outletCoords, setOutletCoords] = useState(OUTLET_LOCATION);
   const [geofenceRadius, setGeofenceRadius] = useState(GEOFENCE_CONFIG.RADIUS_METERS);
   const [customerCoords, setCustomerCoords] = useState(() => {
@@ -287,6 +289,11 @@ const ProfileScreen = ({ navigation }) => {
           Alert.alert('Bantuan & FAQ', 'Customer Support:\nWhatsApp: 0812-3456-7890');
         }
       },
+    },
+    {
+      icon: 'notifications-outline',
+      title: 'Notifikasi & Perangkat',
+      onPress: () => setPushModalVisible(true),
     },
     {
       icon: 'information-circle-outline',
@@ -557,6 +564,11 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </View>
       </Modal>
+
+      <PushNotificationStatusModal
+        visible={pushModalVisible}
+        onClose={() => setPushModalVisible(false)}
+      />
     </View>
   );
 };

@@ -184,6 +184,20 @@ const handleMockFallback = async (method: string, url: string, data?: any, param
     return await mockApi.getReports();
   }
 
+  // 6. Notifications (Task 01 & Task 02)
+  if (cleanPath === 'notifications/register-device' && method === 'POST') {
+    return await mockApi.registerDeviceToken(data);
+  }
+  if (cleanPath === 'notifications/devices' && method === 'GET') {
+    return await mockApi.getRegisteredDevices(queryParams.userId);
+  }
+  if (cleanPath === 'notifications/send' && method === 'POST') {
+    return await mockApi.sendPushNotification(data);
+  }
+  if (cleanPath === 'notifications/logs' && method === 'GET') {
+    return await mockApi.getNotificationLogs(queryParams.userId);
+  }
+
   // Fallback generic empty success
   return { success: true, message: 'Mock response OK', data: null };
 };
