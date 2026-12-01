@@ -7,10 +7,14 @@ import Storage from './storage';
 let mockUsers = [...initialUsers];
 let mockServices = [...initialServices];
 let mockOrders = [...initialOrders];
+let mockPushTokens: any[] = [];
+let mockNotificationLogs: any[] = [];
 
 let isOrdersLoadedFromStorage = false;
 let isServicesLoadedFromStorage = false;
 let isUsersLoadedFromStorage = false;
+let isPushTokensLoadedFromStorage = false;
+let isNotificationLogsLoadedFromStorage = false;
 
 const loadOrdersFromStorage = async () => {
   if (isOrdersLoadedFromStorage) return;
@@ -794,6 +798,245 @@ export const mockApi = {
     await Storage.setItem('@mock_services', JSON.stringify(mockServices));
     await Storage.setItem('@mock_orders', JSON.stringify(mockOrders));
     return { success: true, message: 'Data mock berhasil direset ke setelan awal.' };
+  },
+
+  // 6. PUSH NOTIFICATION DEVICE REGISTRATION (Task 01)
+  async registerDeviceToken(data: {
+    userId?: number | string | null;
+    token: string;
+    provider?: string;
+    platform?: string;
+    deviceName?: string;
+    deviceModel?: string | null;
+    brand?: string | null;
+    osVersion?: string | null;
+    isDevice?: boolean;
+  }) {
+    await delay(150);
+    if (!isPushTokensLoadedFromStorage) {
+      try {
+        const saved = await Storage.getItem('@mock_push_tokens');
+        if (saved) {
+          mockPushTokens = JSON.parse(saved);
+        }
+      } catch (_e) {
+        // ignore
+      } finally {
+        isPushTokensLoadedFromStorage = true;
+      }
+    }
+
+    if (!data?.token) {
+      throw new Error('Push token perangkat wajib diisi.');
+    }
+
+    let resolvedUserId = data.userId ?? null;
+    if (!resolvedUserId) {
+      try {
+        const storedUser = await Storage.getItem('@auth_user');
+        if (storedUser) {
+          resolvedUserId = JSON.parse(storedUser).id ?? null;
+        }
+      } catch (_e) {
+        // ignore
+      }
+    }
+
+    const now = new Date().toISOString();
+    const existingIndex = mockPushTokens.findIndex(
+      (item) => item.token === data.token && String(item.userId) === String(resolvedUserId)
+    );
+
+    const record = {
+      id: existingIndex >= 0 ? mockPushTokens[existingIndex].id : Date.now(),
+      userId: resolvedUserId,
+      token: data.token,
+      provider: data.provider || 'expo',
+      platform: data.platform || 'unknown',
+      deviceName: data.deviceName || 'Mobile Device',
+      deviceModel: data.deviceModel || null,
+      brand: data.brand || null,
+      osVersion: data.osVersion || null,
+      isDevice: data.isDevice ?? true,
+      createdAt: existingIndex >= 0 ? mockPushTokens[existingIndex].createdAt : now,
+      updatedAt: now,
+    };
+
+    if (existingIndex >= 0) {
+      mockPushTokens[existingIndex] = record;
+    } else {
+      mockPushTokens.unshift(record);
+    }
+
+    try {
+      await Storage.setItem('@mock_push_tokens', JSON.stringify(mockPushTokens));
+    } catch (_e) {
+      // ignore
+    }
+
+    return {
+      success: true,
+      message: 'Token perangkat berhasil didaftarkan di server (Mock).',
+      data: record,
+    };
+  },
+
+  async getRegisteredDevices(userId?: number | string) {
+    await delay(100);
+    if (!isPushTokensLoadedFromStorage) {
+      try {
+        const saved = await Storage.getItem('@mock_push_tokens');
+        if (saved) {
+          mockPushTokens = JSON.parse(saved);
+        }
+      } catch (_e) {
+        // ignore
+      } finally {
+        isPushTokensLoadedFromStorage = true;
+      }
+    }
+
+    const devices = userId
+      ? mockPushTokens.filter((item) => String(item.userId) === String(userId))
+      : [...mockPushTokens];
+
+    return {
+      success: true,
+      data: devices,
+    };
+  },
+
+  // 7. SEND PUSH NOTIFICATION (Task 02)
+  async sendPushNotification(data: {
+    to?: string | string[];
+    userId?: number | string | null;
+    title: string;
+    body: string;
+    data?: Record<string, any>;
+  }) {
+    await delay(150);
+    if (!isPushTokensLoadedFromStorage) {
+      try {
+        const savedTokens = await Storage.getItem('@mock_push_tokens');
+        if (savedTokens) {
+          mockPushTokens = JSON.parse(savedTokens);
+        }
+      } catch {
+        // ignore
+      } finally {
+        isPushTokensLoadedFromStorage = true;
+      }
+    }
+
+    if (!isNotificationLogsLoadedFromStorage) {
+      try {
+        const savedLogs = await Storage.getItem('@mock_notification_logs');
+        if (savedLogs) {
+          mockNotificationLogs = JSON.parse(savedLogs);
+        }
+      } catch {
+        // ignore
+      } finally {
+        isNotificationLogsLoadedFromStorage = true;
+      }
+    }
+
+    if (!data?.title || !data?.body) {
+      throw new Error('Judul dan isi pesan notifikasi wajib diisi.');
+    }
+
+    let targets: string[] = [];
+    if (Array.isArray(data.to)) {
+      targets = data.to.filter(Boolean);
+    } else if (typeof data.to === 'string' && data.to.trim()) {
+      targets = [data.to.trim()];
+    } else if (data.userId) {
+      targets = mockPushTokens
+        .filter((item) => String(item.userId) === String(data.userId))
+        .map((item) => item.token);
+    } else {
+      targets = mockPushTokens.map((item) => item.token);
+    }
+
+    let expoTicket: any = null;
+    const validExpoTokens = targets.filter((t) => t.startsWith('ExponentPushToken[') || t.startsWith('ExpoPushToken['));
+    if (validExpoTokens.length > 0 && typeof fetch === 'function') {
+      try {
+        const payload = validExpoTokens.map((token) => ({
+          to: token,
+          sound: 'default',
+          title: data.title,
+          body: data.body,
+          data: data.data || {},
+          channelId: 'default',
+        }));
+        const res = await fetch('https://exp.host/--/api/v2/push/send', {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Accept-encoding': 'gzip, deflate',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload.length === 1 ? payload[0] : payload),
+        });
+        if (res.ok) {
+          expoTicket = await res.json();
+        }
+      } catch {
+        // Abaikan jika offline saat mock mode
+      }
+    }
+
+    const logRecord = {
+      id: Date.now(),
+      userId: data.userId ?? null,
+      targets,
+      title: data.title,
+      body: data.body,
+      data: data.data || {},
+      expoTicket,
+      sentAt: new Date().toISOString(),
+    };
+
+    mockNotificationLogs.unshift(logRecord);
+    mockNotificationLogs = mockNotificationLogs.slice(0, 50);
+
+    try {
+      await Storage.setItem('@mock_notification_logs', JSON.stringify(mockNotificationLogs));
+    } catch {
+      // ignore
+    }
+
+    return {
+      success: true,
+      message: 'Permintaan push notification berhasil diproses (Mock Server).',
+      data: logRecord,
+    };
+  },
+
+  async getNotificationLogs(userId?: number | string) {
+    await delay(100);
+    if (!isNotificationLogsLoadedFromStorage) {
+      try {
+        const savedLogs = await Storage.getItem('@mock_notification_logs');
+        if (savedLogs) {
+          mockNotificationLogs = JSON.parse(savedLogs);
+        }
+      } catch {
+        // ignore
+      } finally {
+        isNotificationLogsLoadedFromStorage = true;
+      }
+    }
+
+    const logs = userId
+      ? mockNotificationLogs.filter((item) => String(item.userId) === String(userId))
+      : [...mockNotificationLogs];
+
+    return {
+      success: true,
+      data: logs,
+    };
   },
 };
 

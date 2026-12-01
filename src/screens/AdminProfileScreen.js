@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNetwork } from '../context/NetworkContext';
 import { BASE_SERVER_URL, getImageUrl, USE_FORCE_MOCK } from '../services/api';
 import RouteMapView from '../components/RouteMapView';
+import PushNotificationStatusModal from '../components/PushNotificationStatusModal';
 import {
   OUTLET_LOCATION,
   DEFAULT_OUTLET_LOCATION,
@@ -39,6 +40,7 @@ const AdminProfileScreen = ({ navigation }) => {
 
   // States pengaturan titik outlet laundry
   const [outletModalVisible, setOutletModalVisible] = useState(false);
+  const [pushModalVisible, setPushModalVisible] = useState(false);
   const [outletForm, setOutletForm] = useState({
     title: OUTLET_LOCATION.title || 'Outlet Laundry',
     address: OUTLET_LOCATION.address || '',
@@ -398,6 +400,23 @@ const AdminProfileScreen = ({ navigation }) => {
           <View style={styles.menuContainer}>
             <TouchableOpacity
               style={styles.menuRow}
+              onPress={() => setPushModalVisible(true)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.menuLeft}>
+                <View style={[styles.menuIconBox, { backgroundColor: '#EAF5EC' }]}>
+                  <Ionicons name="notifications-outline" size={20} color="#236B38" />
+                </View>
+                <View style={styles.menuTextContainer}>
+                  <Text style={styles.menuTitle}>Notifikasi & Perangkat</Text>
+                  <Text style={styles.menuSubtitle}>Status izin notifikasi & Expo Push Token</Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuRow}
               onPress={() => {
                 const info = `ShoeFresh Admin Center v1.0.0\nBackend URL: ${BASE_SERVER_URL}\nStatus Mock: ${USE_FORCE_MOCK ? 'Aktif' : 'Non-Aktif'
                   }`;
@@ -595,6 +614,11 @@ const AdminProfileScreen = ({ navigation }) => {
           </View>
         </View>
       </Modal>
+
+      <PushNotificationStatusModal
+        visible={pushModalVisible}
+        onClose={() => setPushModalVisible(false)}
+      />
     </View>
   );
 };

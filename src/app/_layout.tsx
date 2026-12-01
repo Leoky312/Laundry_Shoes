@@ -7,6 +7,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { NetworkProvider } from '@/context/NetworkContext';
 import OfflineBanner from '@/components/OfflineBanner';
+import PushNotificationRegistrar from '@/components/PushNotificationRegistrar';
 
 import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
@@ -66,6 +67,7 @@ export default function RootLayout() {
         <AuthProvider>
           <CartProvider>
             <AuthGate>
+              <PushNotificationRegistrar />
               <StatusBar style="dark" />
               <OfflineBanner />
               <Stack id="root" screenOptions={{ headerShown: false }}>
