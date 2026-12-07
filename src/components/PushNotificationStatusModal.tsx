@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -127,6 +128,16 @@ export default function PushNotificationStatusModal({
     }
   };
 
+  const handleCopyToken = async () => {
+    if (!registration?.token) return;
+    try {
+      await Clipboard.setStringAsync(registration.token);
+      setStatusMessage('Expo Push Token berhasil disalin ke clipboard.');
+    } catch {
+      setStatusMessage('Gagal menyalin token ke clipboard.');
+    }
+  };
+
   const isRegistered = !!registration?.token;
 
   return (
@@ -210,9 +221,19 @@ export default function PushNotificationStatusModal({
 
             <Text style={styles.fieldLabel}>Expo Push Token</Text>
             <View style={styles.tokenBox}>
-              <Text selectable style={styles.tokenText}>
+              <Text selectable style={[styles.tokenText, { flex: 1 }]}>
                 {registration?.token || 'Belum ada token (jalankan di perangkat Android/iOS)'}
               </Text>
+              {registration?.token ? (
+                <TouchableOpacity
+                  style={styles.copyTokenBtn}
+                  onPress={handleCopyToken}
+                  activeOpacity={0.75}
+                >
+                  <Ionicons name="copy-outline" size={16} color={Colors.primary} />
+                  <Text style={styles.copyTokenText}>Salin</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
 
             {statusMessage ? (
@@ -441,12 +462,29 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   tokenBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     backgroundColor: '#F1F5F9',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#CBD5E1',
     padding: 12,
     marginBottom: 12,
+  },
+  copyTokenBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#E2E8F0',
+  },
+  copyTokenText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primary,
   },
   tokenText: {
     fontSize: 12,

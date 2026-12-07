@@ -1,13 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Platform } from 'react-native';
+import { AppState, type AppStateStatus, Platform } from 'react-native';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { NetworkProvider } from '@/context/NetworkContext';
 import OfflineBanner from '@/components/OfflineBanner';
 import PushNotificationRegistrar from '@/components/PushNotificationRegistrar';
+import Storage from '@/services/storage';
 
 import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
@@ -38,6 +39,46 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+  const appStateRef = useRef<AppStateStatus>(AppState.currentState as AppStateStatus);
+
+  // Task 03: Pantau perubahan AppState (active, inactive, background) & bersihkan listener
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      const prevState = appStateRef.current;
+
+      if (prevState !== nextAppState) {
+        console.log(`[AppLifecycle] AppState: ${prevState} -> ${nextAppState}`);
+      }
+
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        Storage.setItem(
+          '@app_last_state',
+          JSON.stringify({
+            state: nextAppState,
+            updatedAt: new Date().toISOString(),
+          })
+        ).catch(() => {});
+      } else if (
+        (prevState === 'background' || prevState === 'inactive') &&
+        nextAppState === 'active'
+      ) {
+        Storage.setItem(
+          '@app_last_state',
+          JSON.stringify({
+            state: 'active',
+            resumedAt: new Date().toISOString(),
+          })
+        ).catch(() => {});
+      }
+
+      appStateRef.current = nextAppState;
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       const fontLinkId = 'shoefresh-google-fonts';
