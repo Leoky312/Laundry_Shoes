@@ -128,7 +128,7 @@ const ManageOrdersScreen = ({ route, navigation }) => {
       return;
     }
 
-    const confirmMessage = `Apakah Anda yakin ingin menghapus pesanan #${order.orderNumber} yang telah dibatalkan ini secara permanen? Data pesanan akan dihapus dari database.`;
+    const confirmMessage = `Apakah Anda yakin ingin menghapus pesanan #${order.orderNumber} yang telah dibatalkan ini secara permanen? Tindakan ini tidak dapat dikembalikan.`;
 
     if (Platform.OS === 'web') {
       const confirmed = window.confirm(confirmMessage);

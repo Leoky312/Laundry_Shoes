@@ -4,6 +4,7 @@ import Storage from '../services/storage';
 import secureStorage from '../services/secureStorage';
 import supabase, { isSupabaseConfigured } from '../services/supabase';
 import api from '../services/api';
+import { cacheAdminContact } from '../services/contactService';
 
 export interface User {
   id: string | number;
@@ -95,6 +96,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             setSession(currentSession);
             setToken(currentSession.access_token);
             setUser(profile);
+            if (profile.role === 'ADMIN') {
+              await cacheAdminContact(profile);
+            }
             await secureStorage.saveToken(currentSession.access_token);
             await Storage.setItem('@auth_user', JSON.stringify(profile));
           } else {
@@ -181,6 +185,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setSession(data.session);
           setToken(data.session.access_token);
           setUser(loggedInUser);
+          if (loggedInUser.role === 'ADMIN') {
+            await cacheAdminContact(loggedInUser);
+          }
           await secureStorage.saveToken(data.session.access_token);
           await Storage.setItem('@auth_user', JSON.stringify(loggedInUser));
           return { success: true, user: loggedInUser };
@@ -316,10 +323,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const updates: Record<string, any> = {
           updated_at: new Date().toISOString(),
         };
-        if (formData?.name) updates.name = formData.name;
-        if (formData?.phone) updates.phone = formData.phone;
-        if (formData?.address) updates.address = formData.address;
-        if (formData?.avatar) updates.avatar = formData.avatar;
+        if (formData?.name !== undefined) updates.name = formData.name;
+        if (formData?.phone !== undefined) updates.phone = formData.phone;
+        if (formData?.address !== undefined) updates.address = formData.address;
+        if (formData?.avatar !== undefined) updates.avatar = formData.avatar;
 
         const { data, error } = await supabase
           .from('profiles')
@@ -332,6 +339,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (data) {
           const updatedUser: User = { ...user, ...data };
           setUser(updatedUser);
+          if (updatedUser.role === 'ADMIN') {
+            await cacheAdminContact(updatedUser);
+          }
           await Storage.setItem('@auth_user', JSON.stringify(updatedUser));
           return { success: true, data: updatedUser };
         }
@@ -349,11 +359,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (user && formData && typeof formData === 'object' && !(formData instanceof FormData)) {
         const mergedUser: User = {
           ...user,
-          ...(formData.name ? { name: formData.name } : {}),
-          ...(formData.phone ? { phone: formData.phone } : {}),
-          ...(formData.address ? { address: formData.address } : {}),
+          ...(formData.name !== undefined ? { name: formData.name } : {}),
+          ...(formData.phone !== undefined ? { phone: formData.phone } : {}),
+          ...(formData.address !== undefined ? { address: formData.address } : {}),
+          ...(formData.avatar !== undefined ? { avatar: formData.avatar } : {}),
         };
         setUser(mergedUser);
+        if (mergedUser.role === 'ADMIN') {
+          await cacheAdminContact(mergedUser);
+        }
         await Storage.setItem('@auth_user', JSON.stringify(mergedUser));
         return { success: true, data: mergedUser };
       }

@@ -15,6 +15,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import api from '../services/api';
 import { verifyWithBiometrics } from '../services/biometricService';
+import { promptContactAdmin } from '../services/contactService';
 
 const TRACKING_STEPS = [
   { key: 'MENUNGGU', label: 'Pesanan Diterima' },
@@ -154,41 +155,70 @@ const OrderTrackingScreen = ({ route, navigation }) => {
 
   return (
     <View style={styles.screen}>
+      {/* Fixed Top Header agar tidak menabrak status bar saat digulir */}
+      <View style={styles.topHeaderBar}>
+        <View style={[styles.topHeaderInner, isDesktop && styles.desktopHeaderInner]}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="arrow-back" size={22} color="#132A1B" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Detail Pesanan</Text>
+          <View style={{ width: 40 }} />
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={[styles.scrollContent, isDesktop && styles.desktopScrollContent]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
-          {/* Top Header */}
-          <View style={styles.topHeader}>
-            <TouchableOpacity
-              style={styles.backBtn}
-              onPress={() => navigation.goBack()}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="arrow-back" size={22} color="#132A1B" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Detail Pesanan</Text>
-            <View style={{ width: 40 }} />
-          </View>
-
           {/* Top Forest Green Card */}
           <View style={styles.topCard}>
             <View style={styles.topCardHeader}>
               <Text style={styles.topCardOrderNum}>
                 Pesanan #{order?.orderNumber || 'SF123456'}
               </Text>
-              <View style={styles.statusPill}>
+              <View
+                style={[
+                  styles.statusPill,
+                  isCanceled
+                    ? { backgroundColor: '#FEE2E2' }
+                    : order?.status === 'SELESAI'
+                      ? { backgroundColor: '#DCFCE7' }
+                      : { backgroundColor: '#FEF3C7' },
+                ]}
+              >
                 <Ionicons
-                  name={isCanceled ? 'close-circle' : 'time'}
+                  name={
+                    isCanceled
+                      ? 'close-circle'
+                      : order?.status === 'SELESAI'
+                        ? 'checkmark-circle'
+                        : 'time'
+                  }
                   size={14}
-                  color={isCanceled ? '#EF4444' : '#D97706'}
+                  color={
+                    isCanceled
+                      ? '#EF4444'
+                      : order?.status === 'SELESAI'
+                        ? '#15803D'
+                        : '#D97706'
+                  }
                 />
                 <Text
                   style={[
                     styles.statusPillText,
-                    { color: isCanceled ? '#B91C1C' : '#B45309' },
+                    {
+                      color: isCanceled
+                        ? '#B91C1C'
+                        : order?.status === 'SELESAI'
+                          ? '#15803D'
+                          : '#B45309',
+                    },
                   ]}
                 >
                   {isCanceled
@@ -270,17 +300,11 @@ const OrderTrackingScreen = ({ route, navigation }) => {
             })}
           </View>
 
-          {/* Hubungi Kami Button */}
+          {/* Hubungi Kami Button (Terhubung ke Nomor Admin + Panggilan Native & WhatsApp) */}
           <TouchableOpacity
             style={styles.contactBtn}
             activeOpacity={0.8}
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                window.alert('Layanan Customer Service Shoefresh:\nWhatsApp: 0812-3456-7890');
-              } else {
-                Alert.alert('Hubungi Kami', 'Customer Service: 0812-3456-7890');
-              }
-            }}
+            onPress={() => promptContactAdmin(order?.orderNumber)}
           >
             <Ionicons name="call-outline" size={18} color="#236B38" />
             <Text style={styles.contactBtnText}>Hubungi Kami</Text>
@@ -344,6 +368,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollContent: {
+    paddingTop: 16,
     paddingBottom: 60,
   },
   desktopScrollContent: {
@@ -358,15 +383,23 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 30,
   },
-  topHeader: {
-    paddingTop: Platform.OS === 'web' ? 14 : 50,
+  topHeaderBar: {
+    backgroundColor: '#FFFFFF',
+    paddingTop: Platform.OS === 'web' ? 14 : 48,
     paddingBottom: 14,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  topHeaderInner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-    marginBottom: 16,
+    width: '100%',
+  },
+  desktopHeaderInner: {
+    maxWidth: 780,
+    alignSelf: 'center',
   },
   backBtn: {
     width: 40,
@@ -383,21 +416,27 @@ const styles = StyleSheet.create({
   topCard: {
     backgroundColor: '#236B38',
     borderRadius: 18,
-    padding: 20,
+    padding: 18,
     marginBottom: 20,
+    overflow: 'hidden',
   },
   topCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 10,
     marginBottom: 8,
   },
   topCardOrderNum: {
-    fontSize: 16,
+    flex: 1,
+    minWidth: 0,
+    fontSize: 15,
     fontWeight: '800',
     color: '#FFFFFF',
+    lineHeight: 21,
   },
   statusPill: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,

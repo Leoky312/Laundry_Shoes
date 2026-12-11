@@ -82,7 +82,7 @@ const AdminDashboardScreen = ({ navigation }) => {
           </Text>
           <View style={styles.statusRow}>
             <View style={styles.onlineDot} />
-            <Text style={styles.statusText}>Control Center Toko Aktif</Text>
+            <Text style={styles.statusText}>Operasional Toko Aktif</Text>
           </View>
         </View>
 

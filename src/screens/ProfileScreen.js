@@ -16,6 +16,7 @@ import Colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../services/api';
 import { detectPickupLocation } from '../services/locationService';
+import { promptContactAdmin } from '../services/contactService';
 
 const ProfileScreen = ({ navigation }) => {
   const { user, logout, updateProfile } = useAuth();
@@ -139,14 +140,8 @@ const ProfileScreen = ({ navigation }) => {
     },
     {
       icon: 'help-circle-outline',
-      title: 'Bantuan & FAQ',
-      onPress: () => {
-        if (Platform.OS === 'web') {
-          window.alert('Hubungi Customer Support:\nWhatsApp: 0812-3456-7890\nJam Operasional: 08.00 - 20.00');
-        } else {
-          Alert.alert('Bantuan & FAQ', 'Customer Support:\nWhatsApp: 0812-3456-7890');
-        }
-      },
+      title: 'Bantuan & Hubungi Admin',
+      onPress: () => promptContactAdmin(),
     },
     {
       icon: 'information-circle-outline',

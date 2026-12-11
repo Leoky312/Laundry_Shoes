@@ -344,7 +344,7 @@ const ManageServicesScreen = ({ navigation }) => {
         <View style={styles.headerTitleBox}>
           <Text style={styles.headerTitle}>Kelola Layanan</Text>
           <Text style={styles.headerSubtitle}>
-            CRUD Master Data Tarif & Perawatan Sepatu
+            Daftar paket layanan & harga perawatan sepatu
           </Text>
         </View>
 

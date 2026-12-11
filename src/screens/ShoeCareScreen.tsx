@@ -51,12 +51,6 @@ const ShoeCareScreen: React.FC<ShoeCareScreenProps> = ({ navigation }) => {
     description: 'Sistem akan memeriksa ketersediaan mesin pengering dan kelayakan bahan.',
   });
 
-  useEffect(() => {
-    loadWeatherData();
-    loadProductsData();
-    loadGuidesData();
-  }, []);
-
   // 1. Fetch Cuaca Penjemuran (Custom Async Function & Pre-built fetch)
   const loadWeatherData = async () => {
     setLoadingWeather(true);
@@ -98,6 +92,14 @@ const ShoeCareScreen: React.FC<ShoeCareScreenProps> = ({ navigation }) => {
         setLoadingGuides(false);
       });
   };
+
+  useEffect(() => {
+    const initShoeCare = async () => {
+      await Promise.all([loadWeatherData(), loadProductsData()]);
+      loadGuidesData();
+    };
+    initShoeCare();
+  }, []);
 
   // 4. Cek Kelayakan Express Service: Menguji .resolve() dan .reject()
   const handleCheckExpress = () => {
@@ -178,7 +180,7 @@ const ShoeCareScreen: React.FC<ShoeCareScreenProps> = ({ navigation }) => {
               </View>
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={styles.cardTitle}>Status Cuaca Penjemuran Workshop</Text>
-                <Text style={styles.cardSubtitle}>Prakiraan cuaca real-time dari Open-Meteo</Text>
+                <Text style={styles.cardSubtitle}>Prakiraan cuaca & estimasi pengeringan hari ini</Text>
               </View>
             </View>
 
@@ -186,16 +188,28 @@ const ShoeCareScreen: React.FC<ShoeCareScreenProps> = ({ navigation }) => {
               <ActivityIndicator size="small" color="#236B38" style={{ marginVertical: 18 }} />
             ) : weather ? (
               <View style={styles.weatherBox}>
-                <View style={styles.weatherMainRow}>
-                  <View>
-                    <Text style={styles.weatherCity}>{weather.city}</Text>
+                <View style={[styles.weatherMainRow, !isDesktop && styles.weatherMainStack]}>
+                  <View style={[styles.weatherLeftCol, !isDesktop && styles.weatherTopRowMobile]}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.weatherCity}>{weather.city}</Text>
+                      <Text style={styles.weatherDesc}>{weather.weatherDescription}</Text>
+                    </View>
                     <Text style={styles.weatherTemp}>{weather.temperature}°C</Text>
-                    <Text style={styles.weatherDesc}>{weather.weatherDescription}</Text>
                   </View>
-                  <View style={styles.dryingBadge}>
-                    <Text style={styles.dryingBadgeLabel}>Kondisi Jemur:</Text>
-                    <Text style={styles.dryingBadgeVal}>{weather.dryingCondition}</Text>
-                    <Text style={styles.dryingBadgeEst}>Estimasi: {weather.estimatedDryingTime}</Text>
+
+                  <View style={[styles.dryingBadge, !isDesktop && styles.dryingBadgeMobile]}>
+                    <View style={styles.dryingBadgeHeaderRow}>
+                      <Text style={styles.dryingBadgeLabel}>Kondisi Jemur:</Text>
+                      <Text style={styles.dryingBadgeVal}>{weather.dryingCondition}</Text>
+                    </View>
+                    <Text
+                      style={[
+                        styles.dryingBadgeEst,
+                        !isDesktop && styles.dryingBadgeEstMobile,
+                      ]}
+                    >
+                      Estimasi: {weather.estimatedDryingTime}
+                    </Text>
                   </View>
                 </View>
                 <View style={styles.weatherNote}>
@@ -458,16 +472,32 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    overflow: 'hidden',
   },
   weatherMainRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'stretch',
+    gap: 12,
+  },
+  weatherMainStack: {
+    flexDirection: 'column',
+    gap: 10,
+  },
+  weatherLeftCol: {
+    justifyContent: 'center',
+    minWidth: 0,
+  },
+  weatherTopRowMobile: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
   },
   weatherCity: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#132A1B',
   },
   weatherTemp: {
     fontSize: 28,
@@ -477,29 +507,48 @@ const styles = StyleSheet.create({
   weatherDesc: {
     fontSize: 12,
     color: '#6B7280',
+    marginTop: 2,
   },
   dryingBadge: {
+    flex: 1,
+    minWidth: 0,
     backgroundColor: '#FFFFFF',
     padding: 10,
     borderRadius: 8,
-    alignItems: 'flex-end',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',
+  },
+  dryingBadgeMobile: {
+    flex: 0,
+    width: '100%',
+  },
+  dryingBadgeHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   dryingBadgeLabel: {
     fontSize: 11,
     color: '#6B7280',
+    fontWeight: '600',
   },
   dryingBadgeVal: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '800',
     color: '#236B38',
-    marginTop: 2,
   },
   dryingBadgeEst: {
     fontSize: 11,
     color: '#374151',
-    marginTop: 2,
+    marginTop: 4,
+    lineHeight: 16,
+    textAlign: 'right',
+  },
+  dryingBadgeEstMobile: {
+    textAlign: 'left',
   },
   weatherNote: {
     flexDirection: 'row',
@@ -582,10 +631,12 @@ const styles = StyleSheet.create({
   resultHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 8,
     marginBottom: 4,
   },
   resultTitle: {
+    flex: 1,
     fontSize: 13,
     fontWeight: '700',
     color: '#374151',
@@ -618,7 +669,8 @@ const styles = StyleSheet.create({
   guideHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 8,
     marginBottom: 4,
   },
   guideTitle: {
@@ -628,6 +680,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   suitableTag: {
+    flexShrink: 0,
     backgroundColor: '#E8F5E9',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -646,7 +699,7 @@ const styles = StyleSheet.create({
   productsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    rowGap: 12,
     justifyContent: 'space-between',
   },
   productItem: {

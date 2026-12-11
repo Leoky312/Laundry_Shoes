@@ -129,13 +129,13 @@ const HistoryScreen = ({ navigation }) => {
     };
 
     if (Platform.OS === 'web') {
-      if (window.confirm('Hapus riwayat pesanan ini secara permanen dari database?')) {
+      if (window.confirm('Hapus riwayat pesanan ini secara permanen?')) {
         doDelete();
       }
     } else {
       Alert.alert(
         'Hapus Riwayat?',
-        'Hapus riwayat pesanan ini secara permanen dari database?',
+        'Hapus riwayat pesanan ini secara permanen?',
         [
           { text: 'Batal', style: 'cancel' },
           { text: 'Hapus', style: 'destructive', onPress: doDelete },
@@ -475,6 +475,8 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   orderNumber: {
     fontSize: 14,
