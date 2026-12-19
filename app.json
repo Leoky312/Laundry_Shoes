@@ -10,7 +10,8 @@
     "ios": {
       "bundleIdentifier": "com.shoefresh.app",
       "buildNumber": "1",
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "com.shoefresh.app",
