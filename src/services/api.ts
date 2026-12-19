@@ -5,11 +5,31 @@ import mockApi from './mockApi';
 import Storage from './storage';
 
 /**
+ * Konfigurasi environment (development vs production).
+ * Nilai EXPO_PUBLIC_* dibaca dari EAS Build profile atau file .env lokal.
+ * Jangan menaruh secret/private key di variabel EXPO_PUBLIC_*.
+ */
+export const APP_ENV =
+  process.env.EXPO_PUBLIC_APP_ENV ||
+  process.env.APP_ENV ||
+  (__DEV__ ? 'development' : 'production');
+
+export const IS_PRODUCTION = APP_ENV === 'production';
+
+export const DEBUG_MODE =
+  process.env.EXPO_PUBLIC_DEBUG_MODE !== undefined
+    ? process.env.EXPO_PUBLIC_DEBUG_MODE === 'true'
+    : !IS_PRODUCTION && __DEV__;
+
+/**
  * Atur ke true jika ingin selalu menggunakan Mock JSON tanpa menyalakan server backend.
- * Jika false, aplikasi akan mencoba menghubungi server backend terlebih dahulu.
+ * Secara default: true di development, false di production (kecuali di-override EXPO_PUBLIC_USE_FORCE_MOCK).
  * Bila server offline / tidak terjangkau, otomatis fallback ke Mock JSON!
  */
-export const USE_FORCE_MOCK = true;
+export const USE_FORCE_MOCK =
+  process.env.EXPO_PUBLIC_USE_FORCE_MOCK !== undefined
+    ? process.env.EXPO_PUBLIC_USE_FORCE_MOCK === 'true'
+    : !IS_PRODUCTION;
 
 const getDevServerHost = () => {
   if (Platform.OS === 'web') return 'localhost';
@@ -28,11 +48,19 @@ const getDevServerHost = () => {
   return 'localhost';
 };
 
-export const BASE_SERVER_URL = Platform.select({
+const DEV_SERVER_URL = Platform.select({
   android: `http://${getDevServerHost()}:5000`,
   ios: `http://${getDevServerHost()}:5000`,
   default: 'http://localhost:5000',
 }) as string;
+
+const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+
+export const BASE_SERVER_URL = ENV_API_URL || DEV_SERVER_URL;
+
+if (IS_PRODUCTION && !USE_FORCE_MOCK && !BASE_SERVER_URL.startsWith('https://')) {
+  console.error('[Security] Production BASE_SERVER_URL harus menggunakan HTTPS.');
+}
 
 export const API_URL = `${BASE_SERVER_URL}/api`;
 
