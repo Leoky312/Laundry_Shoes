@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, type AppStateStatus, Platform } from 'react-native';
+import { AppState, type AppStateStatus, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { NetworkProvider } from '@/context/NetworkContext';
@@ -10,7 +10,6 @@ import OfflineBanner from '@/components/OfflineBanner';
 import PushNotificationRegistrar from '@/components/PushNotificationRegistrar';
 import Storage from '@/services/storage';
 
-import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { DEBUG_MODE } from '@/services/api';
 
@@ -145,3 +144,81 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+/**
+ * Menangkap error UI tak terduga pada level root agar aplikasi tidak langsung crash,
+ * menyembunyikan detail teknis di production, dan menyediakan tombol pemulihan.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={errorStyles.container}>
+      <View style={errorStyles.card}>
+        <Text style={errorStyles.title}>Terjadi Kendala</Text>
+        <Text style={errorStyles.message}>
+          Aplikasi mengalami kondisi tidak terduga. Silakan coba muat ulang halaman.
+        </Text>
+        {DEBUG_MODE && error?.message ? (
+          <Text style={errorStyles.debugText} numberOfLines={4}>
+            {error.message}
+          </Text>
+        ) : null}
+        <TouchableOpacity style={errorStyles.button} onPress={retry} activeOpacity={0.85}>
+          <Text style={errorStyles.buttonText}>Coba Lagi</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F7FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 380,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#14234D',
+    marginBottom: 8,
+  },
+  message: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#475569',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  debugText: {
+    fontSize: 12,
+    color: '#B4232D',
+    backgroundColor: '#FFF0EF',
+    padding: 10,
+    borderRadius: 8,
+    width: '100%',
+    marginBottom: 16,
+  },
+  button: {
+    backgroundColor: '#236B38',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+});
