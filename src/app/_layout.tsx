@@ -12,6 +12,22 @@ import Storage from '@/services/storage';
 
 import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
+import { DEBUG_MODE } from '@/services/api';
+
+// Nonaktifkan log diagnostik verbose pada build production agar tidak membocorkan data internal
+if (!DEBUG_MODE) {
+  const noop = () => {};
+  console.log = noop;
+  console.info = noop;
+  console.debug = noop;
+  console.warn = noop;
+}
+
+const DEBUG_ROUTES = new Set([
+  'performance-monitor',
+  'rendering-optimization',
+  'memory-leak-prevention',
+]);
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated, isAdmin } = useAuth();
@@ -24,6 +40,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (!isAuthenticated && !inAuthGroup && segments[0]) {
       router.replace('/(auth)/login');
     } else if (isAuthenticated) {
+      // Blokir akses rute debug internal saat berjalan di mode production
+      if (!DEBUG_MODE && segments[0] && DEBUG_ROUTES.has(segments[0])) {
+        router.replace(isAdmin ? '/(admin)/(tabs)' : '/(customer)/(tabs)');
+        return;
+      }
       // Role protection: Customer biasa tidak boleh masuk ke rute (admin)
       if (!isAdmin && segments[0] === '(admin)') {
         router.replace('/(customer)/(tabs)');
@@ -33,7 +54,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
         router.replace('/(admin)/(tabs)');
       }
     }
-  }, [isLoading, isAuthenticated, isAdmin, segments]);
+  }, [isLoading, isAuthenticated, isAdmin, segments, router]);
 
   return <>{children}</>;
 }

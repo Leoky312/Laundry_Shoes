@@ -58,6 +58,10 @@ const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
 
 export const BASE_SERVER_URL = ENV_API_URL || DEV_SERVER_URL;
 
+if (IS_PRODUCTION && !USE_FORCE_MOCK && !BASE_SERVER_URL.startsWith('https://')) {
+  console.error('[Security] Production BASE_SERVER_URL harus menggunakan HTTPS.');
+}
+
 export const API_URL = `${BASE_SERVER_URL}/api`;
 
 const axiosInstance = axios.create({
