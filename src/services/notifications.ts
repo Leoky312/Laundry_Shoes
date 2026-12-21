@@ -139,7 +139,9 @@ export async function requestNotificationPermission(): Promise<string> {
  */
 export async function getExpoPushTokenValue(): Promise<string> {
   const projectId =
-    Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+    Constants?.expoConfig?.extra?.eas?.projectId ??
+    Constants?.easConfig?.projectId ??
+    process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 
   const tokenData = projectId
     ? await getExpoPushTokenAsync({ projectId })
