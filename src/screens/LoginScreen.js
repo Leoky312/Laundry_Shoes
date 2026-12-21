@@ -15,6 +15,7 @@ import Colors from '../constants/colors';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
+import { DEBUG_MODE } from '../services/api';
 
 const LoginScreen = ({ navigation }) => {
   const { login } = useAuth();
@@ -167,32 +168,34 @@ const LoginScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
-          {/* Demo Quick Login Options */}
-          <View style={styles.quickAccessSection}>
-            <Text style={styles.quickAccessTitle}>Akun Demo Cepat:</Text>
-            <View style={styles.quickAccessRow}>
-              <TouchableOpacity
-                style={styles.quickAccessBtn}
-                onPress={() => {
-                  setIdentifier('customer@gmail.com');
-                  setPassword('customer123');
-                  handleLogin('customer@gmail.com', 'customer123');
-                }}
-              >
-                <Text style={styles.quickAccessText}>👤 Masuk Customer</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.quickAccessBtn}
-                onPress={() => {
-                  setIdentifier('admin@laundryshoes.com');
-                  setPassword('admin123');
-                  handleLogin('admin@laundryshoes.com', 'admin123');
-                }}
-              >
-                <Text style={styles.quickAccessText}>🛡️ Masuk Admin</Text>
-              </TouchableOpacity>
+          {/* Demo Quick Login Options (hanya tampil saat DEBUG_MODE aktif) */}
+          {DEBUG_MODE && (
+            <View style={styles.quickAccessSection}>
+              <Text style={styles.quickAccessTitle}>Akun Demo Cepat:</Text>
+              <View style={styles.quickAccessRow}>
+                <TouchableOpacity
+                  style={styles.quickAccessBtn}
+                  onPress={() => {
+                    setIdentifier('customer@gmail.com');
+                    setPassword('customer123');
+                    handleLogin('customer@gmail.com', 'customer123');
+                  }}
+                >
+                  <Text style={styles.quickAccessText}>👤 Masuk Customer</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.quickAccessBtn}
+                  onPress={() => {
+                    setIdentifier('admin@laundryshoes.com');
+                    setPassword('admin123');
+                    handleLogin('admin@laundryshoes.com', 'admin123');
+                  }}
+                >
+                  <Text style={styles.quickAccessText}>🛡️ Masuk Admin</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

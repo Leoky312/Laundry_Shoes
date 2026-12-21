@@ -20,6 +20,7 @@ if (!DEBUG_MODE) {
   console.info = noop;
   console.debug = noop;
   console.warn = noop;
+  console.error = noop;
 }
 
 const DEBUG_ROUTES = new Set([
