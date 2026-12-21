@@ -3,7 +3,7 @@
     "name": "ShoeFresh",
     "slug": "shoefresh",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "shoefresh",
     "userInterfaceStyle": "automatic",
@@ -49,6 +49,13 @@
         "expo-notifications",
         {
           "color": "#236B38"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Aplikasi ShoeFresh membutuhkan izin lokasi untuk menentukan titik jemput/antar dan jarak ke workshop.",
+          "locationAlwaysAndWhenInUsePermission": "Aplikasi ShoeFresh membutuhkan izin lokasi untuk melacak layanan antar-jemput sepatu."
         }
       ]
     ],
