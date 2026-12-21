@@ -261,7 +261,7 @@ export const api = {
       return res;
     } catch (error: any) {
       // If server responded with an error (4xx/5xx), do not fallback to mock
-      if (error?.response) {
+      if (error?.response || (IS_PRODUCTION && url.includes('auth/'))) {
         throw parseApiError(error);
       }
       // If network is offline or server unreachable, fallback to mock/cache
@@ -291,7 +291,7 @@ export const api = {
     try {
       return await axiosInstance.post(url, data, config);
     } catch (error: any) {
-      if (error?.response) {
+      if (error?.response || (IS_PRODUCTION && url.includes('auth/'))) {
         throw parseApiError(error);
       }
       try {
