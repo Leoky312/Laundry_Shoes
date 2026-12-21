@@ -58,6 +58,14 @@ const LoginScreen = ({ navigation }) => {
     }
   };
 
+  const showInfoNotice = (title, message) => {
+    if (Platform.OS === 'web') {
+      window.alert(`${title}: ${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -126,7 +134,15 @@ const LoginScreen = ({ navigation }) => {
               <Text style={styles.rememberMeText}>Ingat saya</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() =>
+                showInfoNotice(
+                  'Lupa Password',
+                  'Silakan hubungi admin ShoeFresh atau gunakan email terdaftar untuk reset kata sandi.'
+                )
+              }
+            >
               <Text style={styles.forgotPasswordText}>Lupa password?</Text>
             </TouchableOpacity>
           </View>
@@ -149,10 +165,28 @@ const LoginScreen = ({ navigation }) => {
 
           {/* Social Logins */}
           <View style={styles.socialRow}>
-            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={styles.socialBtn}
+              activeOpacity={0.8}
+              onPress={() =>
+                showInfoNotice(
+                  'Login Google',
+                  'Login Google akan tersedia pada pembaruan berikutnya. Silakan masuk menggunakan email.'
+                )
+              }
+            >
               <Ionicons name="logo-google" size={20} color="#EA4335" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={styles.socialBtn}
+              activeOpacity={0.8}
+              onPress={() =>
+                showInfoNotice(
+                  'Login Apple',
+                  'Login Apple akan tersedia pada pembaruan berikutnya. Silakan masuk menggunakan email.'
+                )
+              }
+            >
               <Ionicons name="logo-apple" size={22} color="#000000" />
             </TouchableOpacity>
           </View>
