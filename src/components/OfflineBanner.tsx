@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetwork } from '../context/NetworkContext';
 
 export const OfflineBanner = () => {
   const { isOffline, checkConnection } = useNetwork();
+  const insets = useSafeAreaInsets();
   const [checking, setChecking] = useState(false);
 
   if (!isOffline) {
@@ -20,7 +22,12 @@ export const OfflineBanner = () => {
   };
 
   return (
-    <View style={styles.bannerContainer}>
+    <View
+      style={[
+        styles.bannerContainer,
+        Platform.OS !== 'web' && { paddingTop: Math.max(insets.top + 6, 10) },
+      ]}
+    >
       <View style={styles.contentRow}>
         <View style={styles.iconWrapper}>
           <Ionicons name="cloud-offline-outline" size={18} color="#FFFFFF" />

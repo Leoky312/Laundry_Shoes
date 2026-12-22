@@ -1,28 +1,30 @@
-import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
-  Image,
-  Alert,
-  Platform,
-  useWindowDimensions,
-} from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Colors from '../constants/colors';
-import api from '../services/api';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorState from '../components/ErrorState';
+import api from '../services/api';
 
 const FILTER_TABS = ['Semua', 'Diproses', 'Selesai', 'Dibatalkan'];
 
 const HistoryScreen = ({ navigation }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const headerPaddingTop = Platform.OS === 'web' ? 16 : Math.max(insets.top + 8, 24);
 
   const [orders, setOrders] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState('Semua');
@@ -237,7 +239,7 @@ const HistoryScreen = ({ navigation }) => {
     <View style={styles.screen}>
       <View style={[styles.mainWrapper, isDesktop && styles.desktopMainWrapper]}>
         {/* Header */}
-        <View style={[styles.topHeader, isDesktop && styles.desktopTopHeader]}>
+        <View style={[styles.topHeader, { paddingTop: headerPaddingTop }, isDesktop && styles.desktopTopHeader]}>
           <TouchableOpacity
             style={styles.backBtn}
             onPress={() => navigation.goBack()}
@@ -396,6 +398,7 @@ const styles = StyleSheet.create({
   cardMainRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
   thumbnailBox: {
     width: 62,
@@ -429,6 +432,7 @@ const styles = StyleSheet.create({
     color: '#132A1B',
   },
   cardRightBadge: {
+    flexShrink: 0,
     alignItems: 'flex-end',
   },
   badgePill: {

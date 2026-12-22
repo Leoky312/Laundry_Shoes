@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import logoImg from '../assets/logo.png';
 import Badge from '../components/Badge';
 import Colors from '../constants/colors';
@@ -43,6 +44,8 @@ const STATUS_OPTIONS = [
 ];
 
 const ManageOrdersScreen = ({ route, navigation }) => {
+  const insets = useSafeAreaInsets();
+  const wrapperPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 24);
   const [orders, setOrders] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState(route?.params?.initialFilter || 'SEMUA');
   const [searchQuery, setSearchQuery] = useState('');
@@ -442,7 +445,7 @@ const ManageOrdersScreen = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.mainWrapper}>
+      <View style={[styles.mainWrapper, { paddingTop: wrapperPaddingTop }]}>
         {/* Top Header */}
         <View style={styles.header}>
           <View style={styles.headerTop}>
@@ -799,9 +802,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 8,
     marginBottom: 12,
   },
   orderHeaderLeft: {
+    flex: 1,
     gap: 4,
   },
   orderNumberBadge: {
@@ -889,14 +894,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 6,
   },
   shoeBrandRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   shoeBrandText: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '800',
     color: '#132A1B',

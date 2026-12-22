@@ -1,16 +1,17 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  Platform,
-  Alert,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import React from 'react';
+import {
+  Alert,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface PhotoPickerModalProps {
   visible: boolean;
@@ -29,6 +30,7 @@ export const PhotoPickerModal: React.FC<PhotoPickerModalProps> = ({
   description = 'Gunakan kamera untuk memotret langsung atau pilih dari galeri.',
   aspect = [4, 3],
 }) => {
+  const insets = useSafeAreaInsets();
   const handleTakePhoto = async () => {
     try {
       if (Platform.OS !== 'web') {
@@ -101,7 +103,12 @@ export const PhotoPickerModal: React.FC<PhotoPickerModalProps> = ({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
-            <View style={styles.sheetContainer}>
+            <View
+              style={[
+                styles.sheetContainer,
+                { paddingBottom: Math.max(insets.bottom + 16, Platform.OS === 'ios' ? 36 : 24) },
+              ]}
+            >
               <View style={styles.dragHandle} />
               <Text style={styles.sheetTitle}>{title}</Text>
               <Text style={styles.sheetDesc}>{description}</Text>

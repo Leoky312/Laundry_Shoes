@@ -1,28 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  RefreshControl,
-  ActivityIndicator,
-  useWindowDimensions,
-  Platform,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Colors from '../constants/colors';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ErrorState from '../components/ErrorState';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import api from '../services/api';
-import ErrorState from '../components/ErrorState';
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
   const { cart } = useCart();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const scrollPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 24);
 
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -76,7 +78,7 @@ const HomeScreen = ({ navigation }) => {
     <View style={styles.screen}>
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: scrollPaddingTop }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         showsVerticalScrollIndicator={false}
       >
@@ -208,7 +210,7 @@ const HomeScreen = ({ navigation }) => {
               retryText="Muat Ulang"
             />
           ) : (
-            <View style={styles.servicesGrid}>
+            <View style={[styles.servicesGrid, isDesktop && styles.servicesGridDesktop]}>
               {services.map((item, idx) => (
                 <TouchableOpacity
                   key={item.id}
@@ -276,6 +278,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flexShrink: 1,
   },
   brandLogoImg: {
     width: 38,
@@ -290,6 +293,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#236B38',
     letterSpacing: -0.5,
+    flexShrink: 1,
   },
   desktopNavLinks: {
     flexDirection: 'row',
@@ -509,11 +513,16 @@ const styles = StyleSheet.create({
   servicesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    justifyContent: 'space-between',
+    rowGap: 14,
     marginBottom: 28,
   },
+  servicesGridDesktop: {
+    justifyContent: 'flex-start',
+    columnGap: 14,
+  },
   serviceBoxCard: {
-    width: '47.8%',
+    width: '48%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     borderWidth: 1,

@@ -1,25 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-  useWindowDimensions,
-  Platform,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Colors from '../constants/colors';
-import api from '../services/api';
-import { useCart } from '../context/CartContext';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorState from '../components/ErrorState';
+import { useCart } from '../context/CartContext';
+import api from '../services/api';
 
 const DetailServiceScreen = ({ route, navigation }) => {
   const { serviceId } = route.params || {};
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const mobileTopHeaderOffset = Platform.OS === 'web' ? 16 : Math.max(insets.top + 8, 24);
 
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -108,7 +110,13 @@ const DetailServiceScreen = ({ route, navigation }) => {
       >
         <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
           {/* Top Header Buttons */}
-          <View style={[styles.topHeader, isDesktop && styles.desktopTopHeader]}>
+          <View
+            style={[
+              styles.topHeader,
+              !isDesktop && { top: mobileTopHeaderOffset },
+              isDesktop && styles.desktopTopHeader,
+            ]}
+          >
             <TouchableOpacity
               style={styles.iconCircleBtn}
               onPress={() => navigation.goBack()}
@@ -456,7 +464,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 24,
+    paddingBottom: 14,
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
   },

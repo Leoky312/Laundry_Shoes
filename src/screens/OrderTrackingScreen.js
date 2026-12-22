@@ -13,13 +13,14 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorState from '../components/ErrorState';
 import PhotoPickerModal from '../components/PhotoPickerModal';
 import RouteMapView from '../components/RouteMapView';
 import {
   DEFAULT_CUSTOMER_LOCATION,
-  OUTLET_LOCATION,
   loadStoredOutletLocation,
+  OUTLET_LOCATION,
   subscribeOutletLocation,
 } from '../constants/location';
 import api from '../services/api';
@@ -37,6 +38,8 @@ const OrderTrackingScreen = ({ route, navigation }) => {
   const { orderId, orderNumber } = route.params || {};
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const headerPaddingTop = Platform.OS === 'web' ? 14 : Math.max(insets.top + 8, 24);
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -270,7 +273,7 @@ const OrderTrackingScreen = ({ route, navigation }) => {
       >
         <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
           {/* Top Header */}
-          <View style={styles.topHeader}>
+          <View style={[styles.topHeader, { paddingTop: headerPaddingTop }]}>
             <TouchableOpacity
               style={styles.backBtn}
               onPress={() => navigation.goBack()}
@@ -666,14 +669,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
   },
   topCardOrderNum: {
+    flex: 1,
     fontSize: 16,
     fontWeight: '800',
     color: '#FFFFFF',
   },
   statusPill: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -815,9 +821,11 @@ const styles = StyleSheet.create({
   mapMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 12,
   },
   mapMetaItem: {
+    flex: 1,
     gap: 2,
   },
   mapMetaSub: {
@@ -926,12 +934,15 @@ const styles = StyleSheet.create({
   },
   proofStatusRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     padding: 12,
     backgroundColor: '#FFFFFF',
   },
   proofBadge: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -941,6 +952,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   proofBadgeText: {
+    flexShrink: 1,
     fontSize: 12,
     fontWeight: '700',
     color: '#15803D',

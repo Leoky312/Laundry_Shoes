@@ -10,11 +10,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import logoImg from '../assets/logo.png';
 import Colors from '../constants/colors';
 import api from '../services/api';
 
 const ReportScreen = () => {
+  const insets = useSafeAreaInsets();
+  const contentPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 24);
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,7 +73,7 @@ const ReportScreen = () => {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: contentPaddingTop }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       showsVerticalScrollIndicator={false}
     >
@@ -151,8 +154,8 @@ const ReportScreen = () => {
                         #{idx + 1}
                       </Text>
                     </View>
-                    <View>
-                      <Text style={styles.breakdownServiceName}>{item.serviceName}</Text>
+                    <View style={styles.breakdownTextCol}>
+                      <Text style={styles.breakdownServiceName} numberOfLines={2}>{item.serviceName}</Text>
                       <Text style={styles.breakdownQty}>{item.totalQuantity} Pasang Sepatu Selesai</Text>
                     </View>
                   </View>
@@ -362,11 +365,12 @@ const styles = StyleSheet.create({
   },
   incomeMetaRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.12)',
-    gap: 12,
+    gap: 10,
   },
   incomeMetaItem: {
     flexDirection: 'row',
@@ -421,12 +425,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
   },
   breakdownLeft: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  breakdownTextCol: {
+    flex: 1,
   },
   serviceRank: {
     width: 30,

@@ -16,18 +16,19 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useAuth } from '../context/AuthContext';
-import { useNetwork } from '../context/NetworkContext';
-import { BASE_SERVER_URL, getImageUrl, USE_FORCE_MOCK } from '../services/api';
-import RouteMapView from '../components/RouteMapView';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PushNotificationStatusModal from '../components/PushNotificationStatusModal';
+import RouteMapView from '../components/RouteMapView';
 import {
-  OUTLET_LOCATION,
   DEFAULT_OUTLET_LOCATION,
   GEOFENCE_CONFIG,
   loadStoredOutletLocation,
+  OUTLET_LOCATION,
   saveStoredOutletLocation,
 } from '../constants/location';
+import { useAuth } from '../context/AuthContext';
+import { useNetwork } from '../context/NetworkContext';
+import { BASE_SERVER_URL, getImageUrl, USE_FORCE_MOCK } from '../services/api';
 import { reverseGeocodeCoords } from '../services/routing';
 
 const AdminProfileScreen = ({ navigation }) => {
@@ -35,6 +36,8 @@ const AdminProfileScreen = ({ navigation }) => {
   const { isOffline } = useNetwork();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const mainPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 20);
 
   const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
 
@@ -272,7 +275,7 @@ const AdminProfileScreen = ({ navigation }) => {
         contentContainerStyle={[styles.scrollContent, isDesktop && styles.desktopScrollContent]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
+        <View style={[styles.mainContainer, { paddingTop: mainPaddingTop }, isDesktop && styles.desktopContainer]}>
           {/* Top Header Bar */}
           <View style={styles.topHeader}>
             <View style={styles.topHeaderTitleRow}>
@@ -762,8 +765,10 @@ const styles = StyleSheet.create({
   },
   statusRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-around',
+    gap: 8,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
     paddingVertical: 12,
@@ -774,6 +779,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
   statusDivider: {
     width: 1,
@@ -789,6 +795,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#475569',
+    flexShrink: 1,
   },
   sectionHeading: {
     fontSize: 12,

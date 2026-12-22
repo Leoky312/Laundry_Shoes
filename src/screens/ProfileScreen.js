@@ -1,39 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-  Platform,
-  useWindowDimensions,
-  Modal,
-  TextInput,
-  ActivityIndicator,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import Colors from '../constants/colors';
-import { useAuth } from '../context/AuthContext';
-import { getImageUrl } from '../services/api';
-import RouteMapView from '../components/RouteMapView';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PushNotificationStatusModal from '../components/PushNotificationStatusModal';
+import RouteMapView from '../components/RouteMapView';
+import Colors from '../constants/colors';
 import {
   DEFAULT_CUSTOMER_LOCATION,
-  OUTLET_LOCATION,
   GEOFENCE_CONFIG,
   loadStoredOutletLocation,
+  OUTLET_LOCATION,
   subscribeOutletLocation,
 } from '../constants/location';
-import { reverseGeocodeCoords, checkGeofenceStatus } from '../services/routing';
+import { useAuth } from '../context/AuthContext';
+import { getImageUrl } from '../services/api';
+import { checkGeofenceStatus, reverseGeocodeCoords } from '../services/routing';
 
 const ProfileScreen = ({ navigation }) => {
   const { user, logout, updateProfile } = useAuth();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const headerPaddingTop = Platform.OS === 'web' ? 14 : Math.max(insets.top + 8, 24);
 
   // States pengaturan alamat customer
   const [addressModalVisible, setAddressModalVisible] = useState(false);
@@ -324,7 +327,7 @@ const ProfileScreen = ({ navigation }) => {
       >
         <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
           {/* Top Header */}
-          <View style={styles.topHeader}>
+          <View style={[styles.topHeader, { paddingTop: headerPaddingTop }]}>
             <TouchableOpacity
               style={styles.backBtn}
               onPress={handleBack}
@@ -535,7 +538,7 @@ const ProfileScreen = ({ navigation }) => {
                   {geofenceStatus.message}
                 </Text>
                 <Text style={styles.geofenceDetail}>
-                  Jarak dari outlet: {geofenceStatus.distanceKm} km (Batas jangkauan toko: {Math.round(geofenceRadius / 1000)} km)
+                  Jarak lurus dari outlet: {geofenceStatus.distanceKm} km (Batas jangkauan toko: {Math.round(geofenceRadius / 1000)} km)
                 </Text>
               </View>
 
@@ -709,9 +712,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   menuLeft: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginRight: 8,
   },
   menuIconBox: {
     width: 36,
@@ -722,6 +727,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   menuTitle: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '600',
     color: '#1F2937',
@@ -854,14 +860,17 @@ const styles = StyleSheet.create({
   },
   geofenceHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
+    gap: 8,
     marginBottom: 4,
   },
   geofenceTitle: {
+    flex: 1,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.3,
+    lineHeight: 16,
   },
   geofenceTextInside: {
     color: '#065F46',
@@ -870,6 +879,7 @@ const styles = StyleSheet.create({
     color: '#991B1B',
   },
   geofenceBadge: {
+    flexShrink: 0,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,

@@ -1,16 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
-  View,
-  TextInput,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-  ViewStyle,
-  TextStyle,
   KeyboardTypeOptions,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import Colors from '../constants/colors';
 
 interface InputProps {
@@ -67,8 +67,8 @@ export const Input: React.FC<InputProps> = ({
                 error
                   ? Colors.danger
                   : isFocused
-                  ? Colors.primary
-                  : Colors.textMuted
+                    ? Colors.primary
+                    : Colors.textMuted
               }
             />
           </View>
@@ -167,7 +167,10 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     letterSpacing: 0.2,
     borderWidth: 0,
-    outlineStyle: 'none' as any,
+    ...Platform.select({
+      web: { outlineStyle: 'none' } as any,
+      default: {},
+    }),
   },
   inputNoIcon: {
     paddingLeft: 14,

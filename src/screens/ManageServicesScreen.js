@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -52,6 +53,8 @@ const PRESET_IMAGES = [
 ];
 
 const ManageServicesScreen = () => {
+  const insets = useSafeAreaInsets();
+  const headerPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 24);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -340,7 +343,7 @@ const ManageServicesScreen = () => {
   return (
     <View style={styles.container}>
       {/* Top Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: headerPaddingTop }]}>
         <View style={styles.headerTitleBox}>
           <Text style={styles.headerTitle}>Kelola Layanan</Text>
           <Text style={styles.headerSubtitle}>
@@ -759,7 +762,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     color: Colors.text,
-    outlineStyle: 'none',
+    ...Platform.select({
+      web: { outlineStyle: 'none' },
+      default: {},
+    }),
   },
   clearSearchBtn: {
     padding: 4,
@@ -838,8 +844,10 @@ const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     marginVertical: 4,
   },
   durationBadge: {
@@ -866,6 +874,7 @@ const styles = StyleSheet.create({
   // Card Actions
   cardActionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     alignItems: 'center',
     marginTop: 12,

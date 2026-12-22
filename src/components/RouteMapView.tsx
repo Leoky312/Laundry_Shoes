@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, StyleSheet, Platform, ActivityIndicator, Text } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { Coordinates, OUTLET_LOCATION, GEOFENCE_CONFIG } from '../constants/location';
+import { Coordinates, GEOFENCE_CONFIG, OUTLET_LOCATION } from '../constants/location';
 
 export interface RouteMapViewProps {
   // Koordinat lokasi penjemputan pelanggan
@@ -87,11 +87,16 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({
       overflow: hidden;
     }
     .custom-pin {
-      display: flex;
+      background: transparent;
+      border: none;
+      pointer-events: auto;
+    }
+    .pin-inner {
+      display: inline-flex;
       flex-direction: column;
       align-items: center;
       transform: translate(-50%, -100%);
-      pointer-events: auto;
+      white-space: nowrap;
     }
     .pin-label {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -176,7 +181,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({
     function createBadgeIcon(className, text) {
       return L.divIcon({
         className: 'custom-pin ' + className,
-        html: '<div class="pin-label">' + text + '</div><div class="pin-dot"></div><div class="pin-arrow"></div>',
+        html: '<div class="pin-inner"><div class="pin-label">' + text + '</div><div class="pin-dot"></div><div class="pin-arrow"></div></div>',
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
@@ -360,58 +365,58 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({
     }
   };
 
-return (
-  <View style={[styles.container, { height }]}>
-    {Platform.OS === 'web' ? (
-      <iframe
-        ref={iframeRef}
-        srcDoc={htmlContent}
-        style={{
-          width: '100%',
-          height: '100%',
-          border: 'none',
-          borderRadius: 14,
-          display: 'block',
-        }}
-        title="Peta Rute Jalan"
-      />
-    ) : (
-      <WebView
-        originWhitelist={['*']}
-        source={{ html: htmlContent }}
-        onMessage={handleMobileMessage}
-        style={styles.webView}
-        scrollEnabled={false}
-        javaScriptEnabled={true}
-        domStorageEnabled={true}
-      />
-    )}
+  return (
+    <View style={[styles.container, { height }]}>
+      {Platform.OS === 'web' ? (
+        <iframe
+          ref={iframeRef}
+          srcDoc={htmlContent}
+          style={{
+            width: '100%',
+            height: '100%',
+            border: 'none',
+            borderRadius: 14,
+            display: 'block',
+          }}
+          title="Peta Rute Jalan"
+        />
+      ) : (
+        <WebView
+          originWhitelist={['*']}
+          source={{ html: htmlContent }}
+          onMessage={handleMobileMessage}
+          style={styles.webView}
+          scrollEnabled={false}
+          javaScriptEnabled={true}
+          domStorageEnabled={true}
+        />
+      )}
 
-    {/* Info Jarak & Waktu Tempuh Banner */}
-    {distanceKm !== undefined && distanceKm > 0 && (
-      <View style={styles.routeInfoPill}>
-        <Text style={styles.routeInfoText}>
-          Jarak: {distanceKm} km
-          {durationMinutes !== undefined && durationMinutes > 0 ? ` • ±${durationMinutes} mnt` : ''}
-        </Text>
-      </View>
-    )}
+      {/* Info Jarak & Waktu Tempuh Banner */}
+      {distanceKm !== undefined && distanceKm > 0 && (
+        <View style={styles.routeInfoPill}>
+          <Text style={styles.routeInfoText}>
+            Jarak: {distanceKm} km
+            {durationMinutes !== undefined && durationMinutes > 0 ? ` • ±${durationMinutes} mnt` : ''}
+          </Text>
+        </View>
+      )}
 
-    {/* Indikator Mode Pemilihan Titik */}
-    {isDraggable && (
-      <View style={styles.draggableHintPill}>
-        <Text style={styles.draggableHintText}>Ketuk atau geser penanda untuk ubah titik</Text>
-      </View>
-    )}
+      {/* Indikator Mode Pemilihan Titik */}
+      {isDraggable && (
+        <View style={styles.draggableHintPill}>
+          <Text style={styles.draggableHintText}>Ketuk atau geser penanda untuk ubah titik</Text>
+        </View>
+      )}
 
-    {isLoading && (
-      <View style={styles.loadingOverlay}>
-        <ActivityIndicator size="small" color="#2563EB" />
-        <Text style={styles.loadingText}>Menghitung rute jalan...</Text>
-      </View>
-    )}
-  </View>
-);
+      {isLoading && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="small" color="#2563EB" />
+          <Text style={styles.loadingText}>Menghitung rute jalan...</Text>
+        </View>
+      )}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
@@ -448,6 +453,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 10,
     left: 10,
+    maxWidth: '76%',
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     paddingHorizontal: 9,
     paddingVertical: 4,

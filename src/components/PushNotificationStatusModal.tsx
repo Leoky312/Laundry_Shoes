@@ -441,6 +441,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
@@ -451,6 +452,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   infoValue: {
+    flexShrink: 1,
+    textAlign: 'right',
     fontSize: 12,
     color: Colors.secondary,
     fontWeight: '700',

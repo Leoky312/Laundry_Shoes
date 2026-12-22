@@ -116,6 +116,7 @@ export const Badge: React.FC<BadgeProps> = ({ status, label, variant, size = 'md
 
 const styles = StyleSheet.create({
   badge: {
+    flexShrink: 0,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,

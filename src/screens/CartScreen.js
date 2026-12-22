@@ -1,20 +1,22 @@
-import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
   useWindowDimensions,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCart } from '../context/CartContext';
 
 const CartScreen = ({ navigation }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const insets = useSafeAreaInsets();
+  const headerPaddingTop = Platform.OS === 'web' ? 14 : Math.max(insets.top + 8, 24);
   const { cart, updateQuantity, removeFromCart, getSubtotal } = useCart();
 
   const subtotal = getSubtotal();
@@ -44,7 +46,7 @@ const CartScreen = ({ navigation }) => {
       >
         <View style={[styles.mainContainer, isDesktop && styles.desktopContainer]}>
           {/* Top Header */}
-          <View style={styles.topHeader}>
+          <View style={[styles.topHeader, { paddingTop: headerPaddingTop }]}>
             <TouchableOpacity
               style={styles.backBtn}
               onPress={() => navigation.goBack()}

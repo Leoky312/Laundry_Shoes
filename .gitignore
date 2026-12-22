@@ -31,7 +31,12 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
 
 # typescript
 *.tsbuildinfo
@@ -41,3 +46,6 @@ example
 # generated native folders
 /ios
 /android
+
+# local documentation / guides
+VIDEO_ANIMATION_GUIDE.md

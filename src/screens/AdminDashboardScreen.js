@@ -11,16 +11,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import logoImg from '../assets/logo.png';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
+import ErrorState from '../components/ErrorState';
 import Colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 import api, { getImageUrl } from '../services/api';
-import ErrorState from '../components/ErrorState';
 
 const AdminDashboardScreen = ({ navigation }) => {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
+  const contentPaddingTop = Platform.OS === 'web' ? 24 : Math.max(insets.top + 10, 24);
   const [stats, setStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,7 +72,7 @@ const AdminDashboardScreen = ({ navigation }) => {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.contentContainer}
+      contentContainerStyle={[styles.contentContainer, { paddingTop: contentPaddingTop }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       showsVerticalScrollIndicator={false}
     >
@@ -131,236 +134,236 @@ const AdminDashboardScreen = ({ navigation }) => {
               <View style={styles.revenueBadge}>
                 <Ionicons name="wallet-outline" size={14} color="#D8F3DC" />
                 <Text style={styles.revenueBadgeText}>TOTAL OMSET BERSIH</Text>
-          </View>
-          <TouchableOpacity
-            style={styles.revenueActionBtn}
-            onPress={() => navigation.navigate('Reports')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="bar-chart-outline" size={13} color="#FFFFFF" />
-            <Text style={styles.revenueActionText}>Laporan</Text>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.revenueValue}>{formatRupiah(stats?.totalRevenue)}</Text>
-
-        <View style={styles.revenueFooter}>
-          <View style={styles.revenueMetric}>
-            <Ionicons name="checkmark-done-circle" size={16} color="#4ADE80" />
-            <Text style={styles.revenueFooterText}>
-              {stats?.completedOrders || 0} Pesanan Sukses Selesai
-            </Text>
-          </View>
-          <Text style={styles.revenueTotalOrderText}>
-            Total: {stats?.totalOrders || 0} Order
-          </Text>
-        </View>
-      </View>
-
-      {/* Quick Action Navigation Buttons */}
-      <View style={styles.quickNavRow}>
-        <TouchableOpacity
-          style={styles.quickNavBtn}
-          onPress={() => handleNavigateOrdersWithFilter('SEMUA')}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.quickNavIconBox, { backgroundColor: '#EAF5EC' }]}>
-            <Ionicons name="receipt-outline" size={18} color={Colors.primary} />
-          </View>
-          <Text style={styles.quickNavLabel}>Semua Order</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.quickNavBtn}
-          onPress={() => navigation.navigate('Services')}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.quickNavIconBox, { backgroundColor: '#EAF5EC' }]}>
-            <Ionicons name="sparkles-outline" size={18} color={Colors.primary} />
-          </View>
-          <Text style={styles.quickNavLabel}>Kelola Layanan</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.quickNavBtn}
-          onPress={() => handleNavigateOrdersWithFilter('DIBATALKAN')}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.quickNavIconBox, { backgroundColor: '#FEF2F2' }]}>
-            <Ionicons name="trash-bin-outline" size={18} color="#DC2626" />
-          </View>
-          <Text style={styles.quickNavLabel}>Dibatalkan</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.quickNavBtn}
-          onPress={() => navigation.navigate('Reports')}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.quickNavIconBox, { backgroundColor: '#F5F3FF' }]}>
-            <Ionicons name="trending-up-outline" size={18} color="#7C3AED" />
-          </View>
-          <Text style={styles.quickNavLabel}>Statistik</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Section Title: Status Antrian */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Status Pengerjaan</Text>
-        <Text style={styles.sectionSubtitle}>Klik kartu untuk memfilter daftar pesanan</Text>
-      </View>
-
-      {/* 4 Interactive Stat Cards */}
-      <View style={styles.statsGrid}>
-        {/* Menunggu */}
-        <TouchableOpacity
-          style={[styles.statCard, { borderLeftColor: '#F59E0B' }]}
-          onPress={() => handleNavigateOrdersWithFilter('MENUNGGU')}
-          activeOpacity={0.85}
-        >
-          <View style={styles.statTopRow}>
-            <View style={[styles.statIconBox, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="time" size={18} color="#D97706" />
+              </View>
+              <TouchableOpacity
+                style={styles.revenueActionBtn}
+                onPress={() => navigation.navigate('Reports')}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="bar-chart-outline" size={13} color="#FFFFFF" />
+                <Text style={styles.revenueActionText}>Laporan</Text>
+              </TouchableOpacity>
             </View>
-            <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
-          </View>
-          <Text style={styles.statCount}>{stats?.pendingOrders || 0}</Text>
-          <Text style={styles.statLabel}>Menunggu Antrian</Text>
-        </TouchableOpacity>
 
-        {/* Diproses */}
-        <TouchableOpacity
-          style={[styles.statCard, { borderLeftColor: '#3B82F6' }]}
-          onPress={() => handleNavigateOrdersWithFilter('DIPROSES')}
-          activeOpacity={0.85}
-        >
-          <View style={styles.statTopRow}>
-            <View style={[styles.statIconBox, { backgroundColor: '#DBEAFE' }]}>
-              <Ionicons name="sync" size={18} color="#2563EB" />
-            </View>
-            <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
-          </View>
-          <Text style={styles.statCount}>{stats?.inProcessOrders || 0}</Text>
-          <Text style={styles.statLabel}>Sedang Dikerjakan</Text>
-        </TouchableOpacity>
+            <Text style={styles.revenueValue}>{formatRupiah(stats?.totalRevenue)}</Text>
 
-        {/* Selesai */}
-        <TouchableOpacity
-          style={[styles.statCard, { borderLeftColor: '#10B981' }]}
-          onPress={() => handleNavigateOrdersWithFilter('SELESAI')}
-          activeOpacity={0.85}
-        >
-          <View style={styles.statTopRow}>
-            <View style={[styles.statIconBox, { backgroundColor: '#D1FAE5' }]}>
-              <Ionicons name="checkmark-done" size={18} color="#059669" />
-            </View>
-            <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
-          </View>
-          <Text style={styles.statCount}>{stats?.completedOrders || 0}</Text>
-          <Text style={styles.statLabel}>Selesai Dicuci</Text>
-        </TouchableOpacity>
-
-        {/* Dibatalkan */}
-        <TouchableOpacity
-          style={[styles.statCard, { borderLeftColor: '#EF4444' }]}
-          onPress={() => handleNavigateOrdersWithFilter('DIBATALKAN')}
-          activeOpacity={0.85}
-        >
-          <View style={styles.statTopRow}>
-            <View style={[styles.statIconBox, { backgroundColor: '#FEE2E2' }]}>
-              <Ionicons name="close-circle" size={18} color="#DC2626" />
-            </View>
-            <View style={styles.badgeMiniDelete}>
-              <Text style={styles.badgeMiniDeleteText}>Bisa Dihapus</Text>
+            <View style={styles.revenueFooter}>
+              <View style={styles.revenueMetric}>
+                <Ionicons name="checkmark-done-circle" size={16} color="#4ADE80" />
+                <Text style={styles.revenueFooterText}>
+                  {stats?.completedOrders || 0} Pesanan Sukses Selesai
+                </Text>
+              </View>
+              <Text style={styles.revenueTotalOrderText}>
+                Total: {stats?.totalOrders || 0} Order
+              </Text>
             </View>
           </View>
-          <Text style={[styles.statCount, { color: '#DC2626' }]}>
-            {stats?.cancelledOrders || 0}
-          </Text>
-          <Text style={styles.statLabel}>Pesanan Dibatalkan</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Recent Orders Section */}
-      <View style={styles.sectionHeaderRow}>
-        <View>
-          <Text style={styles.sectionTitle}>Pesanan Masuk Terbaru</Text>
-          <Text style={styles.sectionSubtitle}>Daftar transaksi dan order teranyar</Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('Orders')}
-          style={styles.seeAllBtn}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.viewAllText}>Lihat Semua</Text>
-          <Ionicons name="arrow-forward" size={14} color={Colors.primary} />
-        </TouchableOpacity>
-      </View>
-
-      {loading && !refreshing ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginVertical: 30 }} />
-      ) : recentOrders.length === 0 ? (
-        <Card style={styles.emptyCard}>
-          <Ionicons name="cube-outline" size={40} color={Colors.textLight} />
-          <Text style={styles.emptyCardText}>Belum ada pesanan terbaru.</Text>
-        </Card>
-      ) : (
-        recentOrders.map((order) => {
-          const isCancelled = order.status === 'DIBATALKAN';
-          const customerInitial = (order.user?.name || 'C').charAt(0).toUpperCase();
-
-          return (
+          {/* Quick Action Navigation Buttons */}
+          <View style={styles.quickNavRow}>
             <TouchableOpacity
-              key={order.id}
-              style={styles.recentOrderCard}
-              onPress={() => navigation.navigate('Orders')}
+              style={styles.quickNavBtn}
+              onPress={() => handleNavigateOrdersWithFilter('SEMUA')}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.quickNavIconBox, { backgroundColor: '#EAF5EC' }]}>
+                <Ionicons name="receipt-outline" size={18} color={Colors.primary} />
+              </View>
+              <Text style={styles.quickNavLabel}>Semua Order</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.quickNavBtn}
+              onPress={() => navigation.navigate('Services')}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.quickNavIconBox, { backgroundColor: '#EAF5EC' }]}>
+                <Ionicons name="sparkles-outline" size={18} color={Colors.primary} />
+              </View>
+              <Text style={styles.quickNavLabel}>Kelola Layanan</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.quickNavBtn}
+              onPress={() => handleNavigateOrdersWithFilter('DIBATALKAN')}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.quickNavIconBox, { backgroundColor: '#FEF2F2' }]}>
+                <Ionicons name="trash-bin-outline" size={18} color="#DC2626" />
+              </View>
+              <Text style={styles.quickNavLabel}>Dibatalkan</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.quickNavBtn}
+              onPress={() => navigation.navigate('Reports')}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.quickNavIconBox, { backgroundColor: '#F5F3FF' }]}>
+                <Ionicons name="trending-up-outline" size={18} color="#7C3AED" />
+              </View>
+              <Text style={styles.quickNavLabel}>Statistik</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Section Title: Status Antrian */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Status Pengerjaan</Text>
+            <Text style={styles.sectionSubtitle}>Klik kartu untuk memfilter daftar pesanan</Text>
+          </View>
+
+          {/* 4 Interactive Stat Cards */}
+          <View style={styles.statsGrid}>
+            {/* Menunggu */}
+            <TouchableOpacity
+              style={[styles.statCard, { borderLeftColor: '#F59E0B' }]}
+              onPress={() => handleNavigateOrdersWithFilter('MENUNGGU')}
               activeOpacity={0.85}
             >
-              <View style={styles.recentCardHeader}>
-                <View style={styles.customerRow}>
-                  <View style={styles.customerAvatarCircle}>
-                    <Text style={styles.customerAvatarInitial}>{customerInitial}</Text>
-                  </View>
-                  <View>
-                    <Text style={styles.recentCustName}>{order.user?.name || 'Customer'}</Text>
-                    <Text style={styles.recentOrderNo}>#{order.orderNumber}</Text>
-                  </View>
+              <View style={styles.statTopRow}>
+                <View style={[styles.statIconBox, { backgroundColor: '#FEF3C7' }]}>
+                  <Ionicons name="time" size={18} color="#D97706" />
                 </View>
-                <Badge status={order.status} />
+                <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
               </View>
-
-              <View style={styles.recentDivider} />
-
-              <View style={styles.recentCardFooter}>
-                <View style={styles.recentDateBox}>
-                  <Ionicons name="calendar-outline" size={13} color={Colors.textMuted} />
-                  <Text style={styles.recentDate}>
-                    {new Date(order.createdAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </Text>
-                </View>
-
-                <View style={styles.recentPriceBox}>
-                  <Text style={styles.recentAmount}>{formatRupiah(order.totalAmount)}</Text>
-                  <Ionicons name="chevron-forward" size={15} color="#9CA3AF" />
-                </View>
-              </View>
-
-              {isCancelled && (
-                <View style={styles.cancelledHintBox}>
-                  <Ionicons name="information-circle" size={14} color="#DC2626" />
-                  <Text style={styles.cancelledHintText}>
-                    Pesanan dibatalkan — dapat dihapus dari tab Kelola Pesanan
-                  </Text>
-                </View>
-              )}
+              <Text style={styles.statCount}>{stats?.pendingOrders || 0}</Text>
+              <Text style={styles.statLabel}>Menunggu Antrian</Text>
             </TouchableOpacity>
-          );
-        })
-      )}
+
+            {/* Diproses */}
+            <TouchableOpacity
+              style={[styles.statCard, { borderLeftColor: '#3B82F6' }]}
+              onPress={() => handleNavigateOrdersWithFilter('DIPROSES')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.statTopRow}>
+                <View style={[styles.statIconBox, { backgroundColor: '#DBEAFE' }]}>
+                  <Ionicons name="sync" size={18} color="#2563EB" />
+                </View>
+                <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
+              </View>
+              <Text style={styles.statCount}>{stats?.inProcessOrders || 0}</Text>
+              <Text style={styles.statLabel}>Sedang Dikerjakan</Text>
+            </TouchableOpacity>
+
+            {/* Selesai */}
+            <TouchableOpacity
+              style={[styles.statCard, { borderLeftColor: '#10B981' }]}
+              onPress={() => handleNavigateOrdersWithFilter('SELESAI')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.statTopRow}>
+                <View style={[styles.statIconBox, { backgroundColor: '#D1FAE5' }]}>
+                  <Ionicons name="checkmark-done" size={18} color="#059669" />
+                </View>
+                <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
+              </View>
+              <Text style={styles.statCount}>{stats?.completedOrders || 0}</Text>
+              <Text style={styles.statLabel}>Selesai Dicuci</Text>
+            </TouchableOpacity>
+
+            {/* Dibatalkan */}
+            <TouchableOpacity
+              style={[styles.statCard, { borderLeftColor: '#EF4444' }]}
+              onPress={() => handleNavigateOrdersWithFilter('DIBATALKAN')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.statTopRow}>
+                <View style={[styles.statIconBox, { backgroundColor: '#FEE2E2' }]}>
+                  <Ionicons name="close-circle" size={18} color="#DC2626" />
+                </View>
+                <View style={styles.badgeMiniDelete}>
+                  <Text style={styles.badgeMiniDeleteText}>Bisa Dihapus</Text>
+                </View>
+              </View>
+              <Text style={[styles.statCount, { color: '#DC2626' }]}>
+                {stats?.cancelledOrders || 0}
+              </Text>
+              <Text style={styles.statLabel}>Pesanan Dibatalkan</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Recent Orders Section */}
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Pesanan Masuk Terbaru</Text>
+              <Text style={styles.sectionSubtitle}>Daftar transaksi dan order teranyar</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Orders')}
+              style={styles.seeAllBtn}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.viewAllText}>Lihat Semua</Text>
+              <Ionicons name="arrow-forward" size={14} color={Colors.primary} />
+            </TouchableOpacity>
+          </View>
+
+          {loading && !refreshing ? (
+            <ActivityIndicator size="large" color={Colors.primary} style={{ marginVertical: 30 }} />
+          ) : recentOrders.length === 0 ? (
+            <Card style={styles.emptyCard}>
+              <Ionicons name="cube-outline" size={40} color={Colors.textLight} />
+              <Text style={styles.emptyCardText}>Belum ada pesanan terbaru.</Text>
+            </Card>
+          ) : (
+            recentOrders.map((order) => {
+              const isCancelled = order.status === 'DIBATALKAN';
+              const customerInitial = (order.user?.name || 'C').charAt(0).toUpperCase();
+
+              return (
+                <TouchableOpacity
+                  key={order.id}
+                  style={styles.recentOrderCard}
+                  onPress={() => navigation.navigate('Orders')}
+                  activeOpacity={0.85}
+                >
+                  <View style={styles.recentCardHeader}>
+                    <View style={styles.customerRow}>
+                      <View style={styles.customerAvatarCircle}>
+                        <Text style={styles.customerAvatarInitial}>{customerInitial}</Text>
+                      </View>
+                      <View style={styles.customerTextCol}>
+                        <Text style={styles.recentCustName} numberOfLines={1}>{order.user?.name || 'Customer'}</Text>
+                        <Text style={styles.recentOrderNo} numberOfLines={1}>#{order.orderNumber}</Text>
+                      </View>
+                    </View>
+                    <Badge status={order.status} />
+                  </View>
+
+                  <View style={styles.recentDivider} />
+
+                  <View style={styles.recentCardFooter}>
+                    <View style={styles.recentDateBox}>
+                      <Ionicons name="calendar-outline" size={13} color={Colors.textMuted} />
+                      <Text style={styles.recentDate}>
+                        {new Date(order.createdAt).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </Text>
+                    </View>
+
+                    <View style={styles.recentPriceBox}>
+                      <Text style={styles.recentAmount}>{formatRupiah(order.totalAmount)}</Text>
+                      <Ionicons name="chevron-forward" size={15} color="#9CA3AF" />
+                    </View>
+                  </View>
+
+                  {isCancelled && (
+                    <View style={styles.cancelledHintBox}>
+                      <Ionicons name="information-circle" size={14} color="#DC2626" />
+                      <Text style={styles.cancelledHintText}>
+                        Pesanan dibatalkan — dapat dihapus dari tab Kelola Pesanan
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })
+          )}
         </>
       )}
 
@@ -504,8 +507,10 @@ const styles = StyleSheet.create({
   },
   revenueHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   revenueBadge: {
     flexDirection: 'row',
@@ -546,8 +551,10 @@ const styles = StyleSheet.create({
   },
   revenueFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.12)',
@@ -599,6 +606,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: '#132A1B',
+    textAlign: 'center',
+    paddingHorizontal: 4,
   },
   sectionHeader: {
     marginBottom: 12,
@@ -636,7 +645,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 12,
+    rowGap: 12,
     marginBottom: 20,
   },
   statCard: {
@@ -706,11 +715,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   customerRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  customerTextCol: {
+    flex: 1,
   },
   customerAvatarCircle: {
     width: 36,
@@ -779,6 +793,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cancelledHintText: {
+    flex: 1,
     fontSize: 11,
     color: '#DC2626',
     fontWeight: '600',
